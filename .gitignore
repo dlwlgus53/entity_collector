@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+certs/
+tools/
+instance/*.sqlite3
+storage/raw/*
+storage/processed/*
+storage/exports/*
+!storage/raw/.gitkeep
+!storage/processed/.gitkeep
+!storage/exports/.gitkeep

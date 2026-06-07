@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}새 데이터셋 · ASR Entity Collector{% endblock %}
+{% block content %}
+<section class="card medium">
+  <h1>새 데이터셋 생성</h1>
+  <form class="stack" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>데이터셋 이름
+      <input type="text" name="name" placeholder="Proper nouns pilot 01" required>
+    </label>
+    <label>데이터셋 코드
+      <input type="text" name="code" placeholder="DS001">
+      <span class="hint">비워 두면 자동 생성됩니다. 영문자, 숫자, _ 및 -만 허용됩니다.</span>
+    </label>
+    <label>CSV 파일
+      <input type="file" name="csv_file" accept=".csv,text/csv" required>
+      <span class="hint">필수 컬럼: entity_id, korean, romanized. 선택 컬럼: category.</span>
+    </label>
+    <button class="primary" type="submit">업로드 및 생성</button>
+  </form>
+  <div class="code-sample">
+<pre>entity_id,korean,romanized,category
+RD0001,경복궁,Gyeongbokgung,place
+RD0002,제주도,Jejudo,place</pre>
+  </div>
+</section>
+{% endblock %}

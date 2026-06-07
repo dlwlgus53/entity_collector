@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}데이터셋 · ASR Entity Collector{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>데이터셋</h1>
+    <p>CSV를 업로드하고 참가자별 고유 수집 링크를 발급합니다.</p>
+  </div>
+  <a class="button primary" href="{{ url_for('admin.new_dataset') }}">새 데이터셋 생성</a>
+</div>
+<section class="card">
+  {% if datasets %}
+  <table class="table">
+    <thead><tr><th>코드</th><th>이름</th><th>Prompt</th><th>세션</th><th>생성일</th></tr></thead>
+    <tbody>
+    {% for dataset in datasets %}
+      <tr>
+        <td><a href="{{ url_for('admin.dataset_detail', dataset_id=dataset.id) }}">{{ dataset.code }}</a></td>
+        <td>{{ dataset.name }}</td>
+        <td>{{ dataset.prompts|length }}</td>
+        <td>{{ dataset.sessions|length }}</td>
+        <td>{{ dataset.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">아직 생성된 데이터셋이 없습니다.</p>
+  {% endif %}
+</section>
+{% endblock %}

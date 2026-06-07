@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ recording_session.participant.code }} 검수 · ASR Entity Collector{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ recording_session.participant.code }} 검수</h1>
+    <p>{{ recording_session.dataset.name }} · 상태: {{ recording_session.status }}</p>
+  </div>
+  <a class="button secondary" href="{{ url_for('admin.dataset_detail', dataset_id=recording_session.dataset.id) }}">데이터셋으로 돌아가기</a>
+</div>
+{% for item in recording_session.session_prompts %}
+<section class="card review-item">
+  <div class="review-title">
+    <div>
+      <span class="entity-id">{{ item.prompt.entity_id }}</span>
+      <h2>{{ item.prompt.romanized }}</h2>
+      <p class="muted">{{ item.prompt.korean }}</p>
+    </div>
+    {% if item.accepted_take_id %}<span class="pill accepted">accepted</span>{% elif item.takes %}<span class="pill active">review</span>{% else %}<span class="pill assigned">no audio</span>{% endif %}
+  </div>
+  {% if item.takes %}
+    {% for take in item.takes %}
+    <div class="take-row {% if item.participant_selected_take_id == take.id %}participant-choice{% endif %}">
+      <div class="take-meta">
+        <strong>Take {{ '%02d'|format(take.take_number) }}</strong>
+        {% if item.participant_selected_take_id == take.id %}<span class="tag">participant selected</span>{% endif %}
+        {% if take.auto_flags %}<span class="tag warning">{{ take.auto_flags }}</span>{% endif %}
+        {% if take.duration_ms %}<span class="muted">{{ '%.2f'|format(take.duration_ms / 1000) }} s</span>{% endif %}
+      </div>
+      <audio controls preload="none" src="{{ url_for('admin.admin_audio', take_id=take.id) }}"></audio>
+      <form class="decision-form" action="{{ url_for('admin.take_decision', take_id=take.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="review_note" value="{{ take.review_note or '' }}" placeholder="검수 메모/제외 사유">
+        <button class="small accept" type="submit" name="decision" value="accept">Accept</button>
+        <button class="small reject" type="submit" name="decision" value="reject">Reject</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+  <p class="empty">녹음 없음</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

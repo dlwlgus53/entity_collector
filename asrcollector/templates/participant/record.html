@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% set language = 'en' %}
+{% block title %}Record · ASR Entity Collector{% endblock %}
+{% block content %}
+<section id="recording-app" class="recording-app" data-participant-code="{{ recording_session.participant.code }}" data-token="{{ token }}">
+  <div class="record-header">
+    <div><strong>Participant:</strong> {{ recording_session.participant.code }}</div>
+    <div id="progress">Loading…</div>
+  </div>
+  <div id="finished" class="card complete hidden">
+    <h1>Recording complete</h1>
+    <p>Thank you. Your recordings have been saved.</p>
+  </div>
+  <div id="active-panel" class="card prompt-card">
+    <div id="status" class="status ready">Enable your microphone to begin.</div>
+    <div class="prompt-label">Read aloud:</div>
+    <div id="romanized" class="romanized">Loading…</div>
+    <p class="record-instruction">Hold <kbd>Space</kbd> while speaking. Release to save.</p>
+    <div class="controls">
+      <button id="enable-mic" class="primary large" type="button">Enable Microphone</button>
+      <button id="retry-upload" class="secondary hidden" type="button">Retry Upload</button>
+    </div>
+    <div class="navigation">
+      <button id="previous" class="secondary" type="button">← Previous</button>
+      <button id="next" class="primary" type="button">Next →</button>
+    </div>
+  </div>
+  <section id="takes-card" class="card takes-card">
+    <h2>Your takes for this item</h2>
+    <div id="takes"><p class="empty">No recordings yet.</p></div>
+  </section>
+</section>
+<script>
+  window.COLLECTOR_CONFIG = {
+    participantCode: {{ recording_session.participant.code|tojson }},
+    token: {{ token|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/recorder.js') }}"></script>
+{% endblock %}

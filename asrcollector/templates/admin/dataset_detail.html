@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ dataset.code }} · ASR Entity Collector{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ dataset.name }}</h1>
+    <p><strong>{{ dataset.code }}</strong> · {{ prompt_count }} prompts</p>
+  </div>
+  <form action="{{ url_for('admin.export_dataset', dataset_id=dataset.id) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="secondary" type="submit">Accepted 데이터 export</button>
+  </form>
+</div>
+<div class="grid-two">
+  <section class="card">
+    <h2>참가자 링크 발급</h2>
+    <p class="muted">참가자 번호를 지정합니다. 이미 발급된 번호를 다시 입력하면 이전 링크는 무효화되고 새 링크가 발급됩니다.</p>
+    <form class="stack" action="{{ url_for('admin.create_participant_links', dataset_id=dataset.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>참가자 번호
+        <textarea name="participant_codes" rows="5" placeholder="P001&#10;P002&#10;P003" required></textarea>
+        <span class="hint">줄바꿈, 공백 또는 쉼표로 여러 번호를 입력할 수 있습니다.</span>
+      </label>
+      <button class="primary" type="submit">링크 생성</button>
+    </form>
+  </section>
+  {% if new_links %}
+  <section class="card callout">
+    <h2>새로 발급된 링크</h2>
+    <p class="warning-text">이 링크는 이 화면을 벗어나기 전에 안전한 곳에 복사하세요. 링크에는 접속 권한이 포함됩니다.</p>
+    {% for item in new_links %}
+    <div class="invite-link">
+      <strong>{{ item.participant_code }}</strong>
+      <input type="text" readonly value="{{ item.link }}" onclick="this.select()">
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+<section class="card top-gap">
+  <h2>수집 세션</h2>
+  {% if sessions %}
+  <table class="table">
+    <thead><tr><th>참가자</th><th>상태</th><th>진행</th><th>선택/검수</th><th></th></tr></thead>
+    <tbody>
+      {% for item in sessions %}
+      <tr>
+        <td>{{ item.participant.code }}</td>
+        <td><span class="pill {{ item.status }}">{{ item.status }}</span></td>
+        <td>{{ item.session_prompts|selectattr('takes')|list|length }} / {{ item.session_prompts|length }}</td>
+        <td>{{ item.session_prompts|selectattr('accepted_take_id')|list|length }} accepted</td>
+        <td><a href="{{ url_for('admin.review_session', session_id=item.id) }}">검수</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">아직 참가자 세션이 없습니다.</p>
+  {% endif %}
+</section>
+{% endblock %}

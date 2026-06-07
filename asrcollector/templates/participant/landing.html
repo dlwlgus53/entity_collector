@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% set language = 'en' %}
+{% block title %}Recording Session · ASR Entity Collector{% endblock %}
+{% block content %}
+<section class="card participant-start">
+  <p class="eyebrow">Speech Recording Study</p>
+  <h1>Welcome, participant {{ recording_session.participant.code }}</h1>
+  <p>You will see romanized Korean proper nouns one at a time. Read each item aloud while holding the <kbd>Space</kbd> key.</p>
+  <ol class="instructions">
+    <li>Allow microphone access when requested.</li>
+    <li>Hold <kbd>Space</kbd> while speaking; release it to save a recording.</li>
+    <li>You may record the same item again. Previous recordings are kept.</li>
+    <li>Select the best take and press <kbd>→</kbd> to continue.</li>
+  </ol>
+  <p class="muted">Progress saved: {{ completed }} / {{ total }} items have at least one take.</p>
+  <form method="post" action="{{ url_for('participant.consent', participant_code=recording_session.participant.code, token=token) }}">
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required> I consent to recording my voice for this study.</label>
+    <button class="primary large" type="submit">Begin / Resume Session</button>
+  </form>
+</section>
+{% endblock %}
